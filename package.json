@@ -1,9 +1,9 @@
 {
-  "name": "seo-core-mongo-monorepo",
-  "private": true,
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
-  "type": "module"
+  "dependencies": {
+    "axios": "^1.12.2",
+    "form-data": "^4.0.4"
+  },
+  "devDependencies": {
+    "@types/js-cookie": "^3.0.6"
+  }
 }

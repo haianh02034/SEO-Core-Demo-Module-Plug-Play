@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Frontend Auth</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            border-color: #4CAF50;
+            background-color: #f8fff8;
+        }
+        .error {
+            border-color: #f44336;
+            background-color: #fff8f8;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .logs {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .cookie-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Frontend Authentication Test</h1>
+
+        <div class="section">
+            <h3>📋 Trạng thái hiện tại</h3>
+            <div id="auth-status" class="status">Checking...</div>
+            <div id="user-info"></div>
+        </div>
+
+        <div class="section">
+            <h3>🔑 Đăng nhập</h3>
+            <button onclick="login()">Đăng nhập</button>
+            <button onclick="logout()">Đăng xuất</button>
+            <button onclick="checkAuth()">Kiểm tra xác thực</button>
+            <div id="login-status" class="status"></div>
+        </div>
+
+        <div class="section">
+            <h3>🔄 Refresh Token</h3>
+            <button onclick="refreshToken()">Refresh Token</button>
+            <div id="refresh-status" class="status"></div>
+        </div>
+
+        <div class="section">
+            <h3>🍪 Cookie Info</h3>
+            <button onclick="checkCookies()">Kiểm tra Cookies</button>
+            <div id="cookie-info" class="cookie-info"></div>
+        </div>
+
+        <div class="section">
+            <h3>📝 Logs</h3>
+            <div id="logs" class="logs"></div>
+        </div>
+
+        <div class="section">
+            <h3>🔄 Test Reload</h3>
+            <p>Click reload button then check if auth state persists:</p>
+            <button onclick="reloadPage()">Reload Page (F5)</button>
+            <button onclick="clearLogs()">Clear Logs</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/v1';
+        let logs = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            logs.push(logEntry);
+            console.log(logEntry);
+
+            const logsDiv = document.getElementById('logs');
+            logsDiv.innerHTML = logs.map(log => `<div>${log}</div>`).join('');
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        }
+
+        async function makeRequest(url, options = {}) {
+            const defaultOptions = {
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                ...options
+            };
+
+            try {
+                log(`Making request to: ${url}`);
+                const response = await fetch(url, defaultOptions);
+                log(`Response status: ${response.status}`);
+
+                if (response.headers.has('set-cookie')) {
+                    log(`Set-Cookie header received: ${response.headers.get('set-cookie').substring(0, 100)}...`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                log(`Request failed: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        async function login() {
+            log('Starting login...');
+            updateStatus('login-status', 'Logging in...', '');
+
+            try {
+                const result = await makeRequest(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'Test123!@#'
+                    })
+                });
+
+                if (result.accessToken) {
+                    log('✅ Login successful!');
+                    updateStatus('login-status', 'Login successful!', 'success');
+                    await checkAuth();
+                    checkCookies();
+                } else {
+                    log('Login response missing token');
+                    updateStatus('login-status', 'Login failed - no token', 'error');
+                }
+            } catch (error) {
+                log(`Login error: ${error.message}`);
+                updateStatus('login-status', `Login failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function logout() {
+            log('Logging out...');
+            try {
+                await makeRequest(`${API_BASE}/auth/logout`, {
+                    method: 'POST'
+                });
+                log('✅ Logout successful');
+                updateStatus('auth-status', 'Not authenticated', '');
+                updateStatus('login-status', 'Logged out', '');
+            } catch (error) {
+                log(`Logout error: ${error.message}`);
+            }
+        }
+
+        async function checkAuth() {
+            log('Checking authentication status...');
+            updateStatus('auth-status', 'Checking...', '');
+
+            try {
+                const result = await makeRequest(`${API_BASE}/auth/me`);
+                log(`✅ User authenticated: ${result.username}`);
+                updateStatus('auth-status', `Authenticated as ${result.username}`, 'success');
+                document.getElementById('user-info').innerHTML = `
+                    <strong>User:</strong> ${result.username}<br>
+                    <strong>Email:</strong> ${result.email}<br>
+                    <strong>ID:</strong> ${result.id}
+                `;
+            } catch (error) {
+                if (error.message.includes('401')) {
+                    log('❌ Not authenticated (401)');
+                    updateStatus('auth-status', 'Not authenticated', 'error');
+                    document.getElementById('user-info').innerHTML = '';
+                } else {
+                    log(`Auth check error: ${error.message}`);
+                    updateStatus('auth-status', `Error: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function refreshToken() {
+            log('Refreshing token...');
+            updateStatus('refresh-status', 'Refreshing...', '');
+
+            try {
+                const result = await makeRequest(`${API_BASE}/auth/refresh`, {
+                    method: 'POST'
+                });
+
+                if (result.accessToken) {
+                    log('✅ Token refresh successful');
+                    updateStatus('refresh-status', 'Refresh successful', 'success');
+                    await checkAuth();
+                } else {
+                    log('Refresh response missing token');
+                    updateStatus('refresh-status', 'Refresh failed - no token', 'error');
+                }
+            } catch (error) {
+                log(`Refresh error: ${error.message}`);
+                updateStatus('refresh-status', `Refresh failed: ${error.message}`, 'error');
+            }
+        }
+
+        function checkCookies() {
+            const cookies = document.cookie.split(';').filter(c => c.trim());
+            const refreshToken = cookies.find(c => c.trim().startsWith('refreshToken='));
+
+            let html = `<strong>Total cookies:</strong> ${cookies.length}<br>`;
+            html += `<strong>Has refreshToken:</strong> ${refreshToken ? 'Yes' : 'No'}<br>`;
+
+            if (refreshToken) {
+                const tokenValue = refreshToken.split('=')[1];
+                html += `<strong>Token preview:</strong> ${tokenValue.substring(0, 50)}...<br>`;
+                html += `<strong>Token length:</strong> ${tokenValue.length} chars`;
+            } else {
+                html += `<strong>Note:</strong> refreshToken cookie not found`;
+            }
+
+            document.getElementById('cookie-info').innerHTML = html;
+            log(`Cookie check: ${cookies.length} cookies, refreshToken: ${!!refreshToken}`);
+        }
+
+        function reloadPage() {
+            log('🔄 Reloading page...');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
+
+        function clearLogs() {
+            logs = [];
+            document.getElementById('logs').innerHTML = '';
+        }
+
+        function updateStatus(elementId, message, type = '') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            log('🚀 Page loaded, checking initial auth state...');
+            checkAuth();
+            checkCookies();
+        });
+
+        // Auto-check auth every 30 seconds
+        setInterval(() => {
+            checkAuth();
+        }, 30000);
+    </script>
+</body>
+</html></content>

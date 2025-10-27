@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Zustand Persist</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 4px; }
+        button { margin: 5px; padding: 10px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1976D2; }
+        #logs { background: #f8f8f8; padding: 10px; border-radius: 4px; font-family: monospace; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <div class="section">
+        <h2>Test Zustand Persist</h2>
+        <button onclick="testPersist()">Test Persist</button>
+        <button onclick="checkStorage()">Check Storage</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+        <button onclick="reload()">Reload Page</button>
+    </div>
+
+    <div class="section">
+        <h3>Results:</h3>
+        <div id="results"></div>
+    </div>
+
+    <div class="section">
+        <h3>Logs:</h3>
+        <div id="logs"></div>
+    </div>
+
+    <script src="https://unpkg.com/zustand@4.4.1/umd/zustand.production.min.js"></script>
+    <script src="https://unpkg.com/zustand@4.4.1/middleware.umd.js"></script>
+
+    <script>
+        let logs = [];
+
+        function log(message) {
+            logs.push(new Date().toLocaleTimeString() + ': ' + message);
+            document.getElementById('logs').innerHTML = logs.join('<br>');
+            console.log(message);
+        }
+
+        function showResult(message) {
+            document.getElementById('results').innerHTML = message;
+        }
+
+        // Test basic zustand persist
+        const { create } = window.zustand;
+        const { persist } = window.zustand.middleware;
+
+        const useTestStore = create(
+            persist(
+                (set, get) => ({
+                    count: 0,
+                    name: 'test',
+                    increment: () => set((state) => ({ count: state.count + 1 })),
+                    setName: (name) => set({ name }),
+                }),
+                {
+                    name: 'test-storage',
+                }
+            )
+        );
+
+        function testPersist() {
+            log('Testing persist...');
+
+            // Set some data
+            useTestStore.getState().increment();
+            useTestStore.getState().setName('persisted-data-' + Date.now());
+
+            const state = useTestStore.getState();
+            log('State set: ' + JSON.stringify(state));
+
+            // Check storage immediately
+            setTimeout(checkStorage, 100);
+        }
+
+        function checkStorage() {
+            const storageData = localStorage.getItem('test-storage');
+            log('Storage data: ' + storageData);
+
+            if (storageData) {
+                try {
+                    const parsed = JSON.parse(storageData);
+                    showResult('✅ Storage working! Data: ' + JSON.stringify(parsed));
+                } catch (e) {
+                    showResult('❌ Parse error: ' + e.message);
+                }
+            } else {
+                showResult('❌ No storage data found');
+            }
+        }
+
+        function clearStorage() {
+            localStorage.removeItem('test-storage');
+            log('Storage cleared');
+            showResult('Storage cleared');
+        }
+
+        function reload() {
+            location.reload();
+        }
+
+        // Check storage on page load
+        window.addEventListener('load', () => {
+            log('Page loaded, checking initial storage...');
+            checkStorage();
+        });
+    </script>
+</body>
+</html>
