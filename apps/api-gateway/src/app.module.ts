@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './modules/auth/auth.module';
-import { ChatModule } from './modules/chat/chat.module';
 import { MediaModule } from './modules/media/media.module';
 import { HealthModule } from './modules/health/health.module';
 import { CommonModule } from './modules/common/common.module';
@@ -20,7 +19,6 @@ import { CommonModule } from './modules/common/common.module';
       },
     ]),
     AuthModule,
-    ChatModule,
     MediaModule,
     HealthModule,
     CommonModule,

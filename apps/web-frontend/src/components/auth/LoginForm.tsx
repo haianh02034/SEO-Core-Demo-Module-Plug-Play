@@ -66,7 +66,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ className, onSwitchToRegister }) 
       toast.success('Login successful!')
       
       // Navigate to home
-      navigate(ROUTES.HOME, { replace: true })
+      navigate(ROUTES.DASHBOARD, { replace: true })
       
     } catch (error: any) {
       console.error('🔐LoginForm: Login failed', error)

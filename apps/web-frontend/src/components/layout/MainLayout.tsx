@@ -36,7 +36,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       >
         {/* Logo */}
         <div className="flex items-center justify-between border-b border-gray-200 p-4">
-          <Link to={ROUTES.HOME} className="flex items-center space-x-2">
+          <Link to={ROUTES.DASHBOARD} className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
               <Home size={20} className="text-white" />
             </div>

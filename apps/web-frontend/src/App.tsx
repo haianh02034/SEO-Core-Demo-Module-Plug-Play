@@ -8,7 +8,7 @@ import { RegisterForm } from '@/components/auth/RegisterForm'
 // import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm'
 import { ForgotPasswordPage } from '@/components/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/components/pages/ResetPasswordPage'
-import { HomePage } from '@/components/pages/HomePage'
+import {DashboardPage} from '@/components/pages/DashboardPage'
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 
@@ -57,15 +57,15 @@ function App() {
           />
           {/* Protected routes */}
           <Route
-            path={ROUTES.HOME}
+            path={ROUTES.DASHBOARD}
             element={
               <ProtectedRoute>
-                <HomePage />
+                <DashboardPage />
               </ProtectedRoute>
             }
           />
           {/* Default redirect */}
-          <Route path="/" element={<Navigate to={ROUTES.HOME} replace />} />
+          <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
           <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
         </Routes>
 

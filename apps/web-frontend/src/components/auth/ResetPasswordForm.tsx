@@ -111,7 +111,7 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({ className }) => {
 
       // Redirect to chat after success
       setTimeout(() => {
-        navigate(ROUTES.HOME)
+        navigate(ROUTES.DASHBOARD)
       }, 3000)
     } catch (error: any) {
       console.error('🔐 ResetPasswordForm: Reset password error caught:', error)
@@ -147,8 +147,8 @@ const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({ className }) => {
           <p className="text-center text-gray-600">
             Your password has been reset. You will be redirected to the chat page in a few seconds.
           </p>
-          <Button onClick={() => navigate(ROUTES.HOME)} className="w-full">
-            Go to Home
+          <Button onClick={() => navigate(ROUTES.DASHBOARD)} className="w-full">
+            Go to Dashboard
           </Button>
         </CardContent>
       </Card>

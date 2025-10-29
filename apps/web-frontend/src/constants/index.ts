@@ -1,6 +1,6 @@
 // Route constants
 export const ROUTES = {
-  HOME: '/',
+  DASHBOARD: '/dashboard',
   LOGIN: '/login',
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
