@@ -5,7 +5,7 @@ import { ROUTES } from '@/constants'
 import { Avatar } from '@/components/common/Avatar'
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/common/Dropdown'
 import { Badge } from '@/components/common/Badge'
-import { Settings, LogOut, User, ChevronLeft, ChevronRight, Home } from 'lucide-react'
+import { Settings, LogOut, User, ChevronLeft, ChevronRight, Home, Briefcase, Megaphone, BarChart } from 'lucide-react'
 
 interface MainLayoutProps {
   children: React.ReactNode
@@ -24,14 +24,20 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     }
   }
 
-  const navigation: any[] = []
+  const navigation = [
+    { name: 'Dashboard', href: ROUTES.DASHBOARD, icon: Home, current: location.pathname === ROUTES.DASHBOARD },
+    { name: 'Projects', href: '/projects', icon: Briefcase, current: location.pathname.startsWith('/projects') },
+    { name: 'Campaigns', href: '/campaigns', icon: Megaphone, current: location.pathname.startsWith('/campaigns') },
+    { name: 'Reports', href: '/reports', icon: BarChart, current: location.pathname.startsWith('/reports') },
+    { name: 'Settings', href: ROUTES.SETTINGS, icon: Settings, current: location.pathname === ROUTES.SETTINGS },
+  ];
 
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
       <div
         className={`${
-          sidebarCollapsed ? 'w-16' : 'w-64'
+          sidebarCollapsed ? 'w-32' : 'w-64'
         } transition-width flex flex-col border-r border-gray-200 bg-white duration-300 ease-in-out`}
       >
         {/* Logo */}
@@ -41,7 +47,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               <Home size={20} className="text-white" />
             </div>
             {!sidebarCollapsed && (
-              <span className="text-lg font-semibold text-gray-900">ChatApp</span>
+              <span className="text-lg font-semibold text-gray-900">SEO Workspace</span>
             )}
           </Link>
 

@@ -73,25 +73,9 @@ export function DashboardPage({ startOnEditor = false }: DashboardPageProps) {
   return (
     <div className="flex h-full flex-col">
       {/* Header nhỏ + Tabs */}
-      <div className="border-b bg-white/60 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-500">SEO Workspace</span>
-            <span className="text-gray-300">/</span>
-            <span className="font-semibold">Dashboard</span>
-          </div>
-
-          <button
-            onClick={handleCreateArticle}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:shadow-md"
-          >
-            <BadgePlus className="size-4" />
-            Tạo bài viết
-          </button>
-        </div>
-
+      <div className="border-b bg-white/60 backdrop-blur">    
         {/* Tabs */}
-        <div className="mx-auto max-w-7xl px-4 pb-3">
+        <div className="mx-auto max-w-7xl px-4 pb-2 pt-2">
           <div className="flex gap-2 overflow-x-auto">
             {tabs.map(({ key, label, icon: Icon }) => {
               const active = activeTab === key;

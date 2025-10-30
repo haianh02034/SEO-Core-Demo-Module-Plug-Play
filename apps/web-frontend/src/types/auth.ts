@@ -3,6 +3,8 @@ export interface User {
   email: string
   phone: string | null
   username: string
+  first_name: string
+  last_name: string
   full_name: string | null
   avatar_url: string | null
   status: string
